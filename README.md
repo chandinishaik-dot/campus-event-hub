@@ -1,16 +1,26 @@
-# my_app
+# Campus Event Hub
 
-A new Flutter project.
+A Flutter-based mobile application for managing campus events.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+* Student Authentication
+* Persistent Login
+* Event Discovery
+* Event Registration
+* My Events Management
+* Student Profile Management
+* Firebase Cloud Firestore Integration
+* Notification Screen
 
-A few resources to get you started if this is your first Flutter project:
+## Tech Stack
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+* Flutter
+* Dart
+* Firebase Authentication
+* Cloud Firestore
+* Firebase Cloud Messaging
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Author
+
+Shaik Chandini
