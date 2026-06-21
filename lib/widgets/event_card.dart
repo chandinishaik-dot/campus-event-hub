@@ -81,7 +81,7 @@ class _EventCardState extends State<EventCard> {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 15),
+      margin: const EdgeInsets.only(bottom: 20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       elevation: 4,
       child: InkWell(
@@ -155,7 +155,7 @@ class _EventCardState extends State<EventCard> {
                     style: const TextStyle(color: Color(0xFF1E3A8A)),
                   ),
 
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 20),
 
                   SizedBox(
                     width: double.infinity,

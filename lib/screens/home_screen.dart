@@ -210,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             // ================= SEARCH =================
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(20, 25, 20, 20),
               child: Material(
                 elevation: 3,
                 borderRadius: BorderRadius.circular(18),
@@ -238,17 +238,28 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
 
             // ================= CHIPS (UNCHANGED UI + KEY ADDED) =================
-            Container(
-              key: _chipsKey, // ✅ ONLY ADDITION
-              child: Wrap(
-                spacing: 10,
-                runSpacing: 10,
+            Padding(
+              key: _chipsKey,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   buildCategoryChip("All"),
                   buildCategoryChip("Academic"),
                   buildCategoryChip("Cultural"),
                   buildCategoryChip("Sports"),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                children: [
                   buildCategoryChip("Technical"),
+                  const SizedBox(width: 15),
                   buildCategoryChip("Workshop"),
                 ],
               ),
@@ -317,25 +328,28 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         return matchesCategory && matchesSearch;
                       }).toList();
-                      return ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: filteredEvents.length,
-                        itemBuilder: (context, index) {
-                          final data =
-                              filteredEvents[index].data()
-                                  as Map<String, dynamic>;
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: filteredEvents.length,
+                          itemBuilder: (context, index) {
+                            final data =
+                                filteredEvents[index].data()
+                                    as Map<String, dynamic>;
 
-                          return EventCard(
-                            image: data['image'] ?? '',
-                            title: data['title'] ?? '',
-                            category: data['category'] ?? '',
-                            date: data['date'] ?? '',
-                            time: data['time'] ?? '',
-                            location: data['location'] ?? '',
-                            description: data['description'] ?? '',
-                          );
-                        },
+                            return EventCard(
+                              image: data['image'] ?? '',
+                              title: data['title'] ?? '',
+                              category: data['category'] ?? '',
+                              date: data['date'] ?? '',
+                              time: data['time'] ?? '',
+                              location: data['location'] ?? '',
+                              description: data['description'] ?? '',
+                            );
+                          },
+                        ),
                       );
                     },
                   ),
