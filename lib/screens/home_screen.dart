@@ -237,7 +237,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            // ================= CHIPS (UNCHANGED UI + KEY ADDED) =================
+            // ================= CHIPS =================
             Padding(
               key: _chipsKey,
               padding: const EdgeInsets.symmetric(horizontal: 20),

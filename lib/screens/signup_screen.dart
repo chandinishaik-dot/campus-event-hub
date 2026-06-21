@@ -146,7 +146,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
             buildTextField(
               controller: emailController,
-              label: "College Email",
+              label: "Email",
               icon: Icons.email,
             ),
 
