@@ -69,7 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: const Color(0xFFF6F8FB),
 
       body: SingleChildScrollView(
-        controller: _scrollController, // ✅ ONLY ADDITION
+        controller: _scrollController, // ONLY ADDITION
         child: Column(
           children: [
             // ================= HEADER =================
@@ -340,7 +340,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     as Map<String, dynamic>;
 
                             return EventCard(
-                              image: data['image'] ?? '',
+                              image: data["image"] ?? '',
                               title: data['title'] ?? '',
                               category: data['category'] ?? '',
                               date: data['date'] ?? '',

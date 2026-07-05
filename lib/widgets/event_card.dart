@@ -1,3 +1,4 @@
+// ignore_for_file: use_build_context_synchronously
 import 'package:flutter/material.dart';
 import '../screens/event_details_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -37,42 +38,86 @@ class _EventCardState extends State<EventCard> {
     setState(() => isLoading = true);
 
     try {
-      final eventId = "${widget.title}_${widget.date}";
+      // Find the event document
+      final eventQuery = await FirebaseFirestore.instance
+          .collection('events')
+          .where('title', isEqualTo: widget.title)
+          .where('date', isEqualTo: widget.date)
+          .limit(1)
+          .get();
 
-      final docRef = FirebaseFirestore.instance
+      if (eventQuery.docs.isEmpty) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text("Event not found")));
+        return;
+      }
+
+      final eventDoc = eventQuery.docs.first;
+
+      final eventId = eventDoc.id;
+
+      // Check whether already registered
+      final registrationRef = FirebaseFirestore.instance
           .collection('users')
           .doc(user.uid)
           .collection('myEvents')
           .doc(eventId);
 
-      final doc = await docRef.get();
+      final already = await registrationRef.get();
 
-      if (doc.exists) {
+      if (already.exists) {
         ScaffoldMessenger.of(
-          // ignore: use_build_context_synchronously
           context,
         ).showSnackBar(const SnackBar(content: Text("Already Registered")));
         return;
       }
 
-      await docRef.set({
-        'title': widget.title,
-        'date': widget.date,
-        'time': widget.time,
-        'location': widget.location,
-        'image': widget.image,
-        'registeredAt': Timestamp.now(),
+      //---------------------------------------------------
+      // Save in student's My Events
+      //---------------------------------------------------
+
+      await registrationRef.set({
+        "eventId": eventId,
+        "title": widget.title,
+        "category": widget.category,
+        "date": widget.date,
+        "time": widget.time,
+        "location": widget.location,
+        "image": widget.image,
+        "registeredAt": FieldValue.serverTimestamp(),
+      });
+
+      //---------------------------------------------------
+      // Increase registration count
+      //---------------------------------------------------
+
+      final current = int.tryParse(eventDoc["registrations"].toString()) ?? 0;
+
+      await eventDoc.reference.update({
+        "registrations": (current + 1).toString(),
+      });
+
+      //---------------------------------------------------
+      // Notification for Faculty
+      //---------------------------------------------------
+
+      await FirebaseFirestore.instance.collection("notifications").add({
+        "eventId": eventId,
+        "eventTitle": widget.title,
+        "studentId": user.uid,
+        "message": "${user.email} registered for ${widget.title}",
+        "time": FieldValue.serverTimestamp(),
+        "read": false,
       });
 
       ScaffoldMessenger.of(
-        // ignore: use_build_context_synchronously
         context,
       ).showSnackBar(const SnackBar(content: Text("Registered Successfully")));
     } catch (e) {
       ScaffoldMessenger.of(
-        // ignore: use_build_context_synchronously
         context,
-      ).showSnackBar(const SnackBar(content: Text("Something went wrong")));
+      ).showSnackBar(const SnackBar(content: Text("Registration Failed")));
     } finally {
       setState(() => isLoading = false);
     }
@@ -110,12 +155,21 @@ class _EventCardState extends State<EventCard> {
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(15),
               ),
-              child: Image.asset(
-                widget.image,
-                height: 150,
-                width: double.infinity,
-                fit: BoxFit.cover,
-              ),
+              child: widget.image.isNotEmpty
+                  ? Image.asset(
+                      widget.image,
+                      height: 150,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    )
+                  : Container(
+                      height: 150,
+                      width: double.infinity,
+                      color: Colors.grey.shade200,
+                      child: const Center(
+                        child: Icon(Icons.image, size: 60, color: Colors.grey),
+                      ),
+                    ),
             ),
 
             Padding(

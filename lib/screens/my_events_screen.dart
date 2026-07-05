@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -57,6 +59,9 @@ class MyEventsScreen extends StatelessWidget {
                 ),
 
                 onDismissed: (direction) async {
+                  final eventId = data['eventId'];
+
+                  // Delete from My Events
                   await FirebaseFirestore.instance
                       .collection('users')
                       .doc(user.uid)
@@ -64,7 +69,24 @@ class MyEventsScreen extends StatelessWidget {
                       .doc(data.id)
                       .delete();
 
-                  // ignore: use_build_context_synchronously
+                  // Decrease registration count
+                  final eventRef = FirebaseFirestore.instance
+                      .collection('events')
+                      .doc(eventId);
+
+                  final eventDoc = await eventRef.get();
+
+                  if (eventDoc.exists) {
+                    final current =
+                        int.tryParse(eventDoc['registrations'].toString()) ?? 0;
+
+                    await eventRef.update({
+                      'registrations': (current > 0 ? current - 1 : 0)
+                          .toString(),
+                      'cancelledRegistrations': FieldValue.increment(1),
+                    });
+                  }
+
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text("Event Cancelled")),
                   );
@@ -101,6 +123,9 @@ class MyEventsScreen extends StatelessWidget {
                         // CANCEL BUTTON (ONLY CONTROL VISIBLE)
                         TextButton(
                           onPressed: () async {
+                            final eventId = data['eventId'];
+
+                            // Delete from My Events
                             await FirebaseFirestore.instance
                                 .collection('users')
                                 .doc(user.uid)
@@ -108,7 +133,26 @@ class MyEventsScreen extends StatelessWidget {
                                 .doc(data.id)
                                 .delete();
 
-                            // ignore: use_build_context_synchronously
+                            // Decrease registration count
+                            final eventRef = FirebaseFirestore.instance
+                                .collection('events')
+                                .doc(eventId);
+
+                            final eventDoc = await eventRef.get();
+
+                            if (eventDoc.exists) {
+                              final current =
+                                  int.tryParse(
+                                    eventDoc['registrations'].toString(),
+                                  ) ??
+                                  0;
+
+                              await eventRef.update({
+                                'registrations': (current > 0 ? current - 1 : 0)
+                                    .toString(),
+                              });
+                            }
+
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(content: Text("Event Cancelled")),
                             );

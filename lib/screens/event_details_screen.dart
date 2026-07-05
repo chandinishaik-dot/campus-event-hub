@@ -28,12 +28,21 @@ class EventDetailsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Image.asset(
-              image,
-              width: double.infinity,
-              height: 250,
-              fit: BoxFit.cover,
-            ),
+            image.isNotEmpty
+                ? Image.asset(
+                    image,
+                    width: double.infinity,
+                    height: 250,
+                    fit: BoxFit.cover,
+                  )
+                : Container(
+                    width: double.infinity,
+                    height: 250,
+                    color: Colors.grey.shade300,
+                    child: const Center(
+                      child: Icon(Icons.image, size: 90, color: Colors.grey),
+                    ),
+                  ),
 
             Padding(
               padding: const EdgeInsets.all(16),
