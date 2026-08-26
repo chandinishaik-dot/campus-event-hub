@@ -16,6 +16,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  int currentIndex = 0;
   String selectedCategory = "All";
   String searchQuery = "";
   final ScrollController _scrollController = ScrollController();
@@ -66,81 +67,51 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FB),
+      backgroundColor: const Color.fromARGB(255, 59, 128, 145),
+
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        centerTitle: true,
+
+        title: const Text(
+          "Campus Event Hub",
+          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
+        ),
+
+        leading: IconButton(
+          icon: const Icon(Icons.notifications_none),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const NotificationScreen()),
+            );
+          },
+        ),
+
+        actions: [
+          IconButton(
+            icon: const CircleAvatar(
+              radius: 16,
+              child: Icon(Icons.person, size: 18),
+            ),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ProfileScreen()),
+              );
+            },
+          ),
+
+          const SizedBox(width: 10),
+        ],
+      ),
 
       body: SingleChildScrollView(
         controller: _scrollController, // ONLY ADDITION
         child: Column(
           children: [
             // ================= HEADER =================
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 35, 16, 15),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(22),
-                  bottomRight: Radius.circular(22),
-                ),
-              ),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      "Campus Events Hub",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-
-                  TextButton(
-                    onPressed: scrollToEvents,
-                    child: const Text("Events"),
-                  ),
-
-                  TextButton(
-                    onPressed: scrollToChips,
-                    child: const Text("Categories"),
-                  ),
-
-                  const SizedBox(width: 6),
-
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const ProfileScreen(),
-                        ),
-                      );
-                    },
-                    child: const CircleAvatar(
-                      radius: 16,
-                      backgroundColor: Color(0xFFE8F5E9),
-                      child: Icon(
-                        Icons.person,
-                        size: 18,
-                        color: Color.fromARGB(255, 107, 175, 227),
-                      ),
-                    ),
-                  ),
-
-                  IconButton(
-                    icon: const Icon(Icons.notifications_none, size: 22),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const NotificationScreen(),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
 
             // ================= HERO SECTION (UNCHANGED) =================
             Stack(
@@ -358,6 +329,49 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: currentIndex,
+
+        onDestinationSelected: (index) {
+          setState(() {
+            currentIndex = index;
+          });
+
+          if (index == 1) {
+            scrollToEvents();
+          }
+
+          if (index == 2) {
+            scrollToChips();
+          }
+        },
+
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+
+            selectedIcon: Icon(Icons.home),
+
+            label: "Home",
+          ),
+
+          NavigationDestination(
+            icon: Icon(Icons.event_outlined),
+
+            selectedIcon: Icon(Icons.event),
+
+            label: "Events",
+          ),
+
+          NavigationDestination(
+            icon: Icon(Icons.category_outlined),
+
+            selectedIcon: Icon(Icons.category),
+
+            label: "Categories",
+          ),
+        ],
       ),
     );
   }
